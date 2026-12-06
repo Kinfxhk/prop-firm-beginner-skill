@@ -7,6 +7,30 @@ home:
   url: https://propfirmsdrama.com/
   note: site home / hub
 
+calculators:
+  url: https://kinfxhk.github.io/propfirm-calculators/
+  note: Drawdown, Consistency, Payout Estimator (open-source)
+
+journal:
+  url: https://kinfxhk.github.io/propfirm-journal/
+  note: Open-source Trading Journal
+
+payout_tracker:
+  url: https://propfirmsdrama.com/payout-tracker/
+  note: Arbitrum on-chain daily snapshot
+
+firm_status:
+  url: https://propfirmsdrama.com/firm-status/
+  note: live firm operational status tracker
+
+rule_changes:
+  url: https://propfirmsdrama.com/rule-changes/
+  note: live prop firm rule changes log
+
+promos_api:
+  url: https://propfirmsdrama.com/wp-json/pfd/v1/promos
+  note: live promos JSON API (note - /wp-json/propfirms/v1/offers is retired)
+
 what_is_prop_firm:
   url: null
   note: fill when PFD slug known

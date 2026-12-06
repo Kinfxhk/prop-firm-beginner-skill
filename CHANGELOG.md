@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — Perps product line, live PFD/open-source map, geo/risk gate, multi-agent install docs
+
+- `SKILL.md`: bump version → **0.2.0**; add `perps` (Perpetual Futures Prop Firm) alongside `futures / CFD / forex` (never mix tables)
+- `SKILL.md`: add HK compliance distinction for `perps` (simulated perps evaluation accounts vs SFC-licensed brokers/VATPs where real perpetuals in HK are restricted to Professional Investors / PI)
+- `SKILL.md`: strengthen `commissions_spreads_fees` to require round-trip trading fee check against small-account drawdown limits
+- `SKILL.md`: strengthen `geo_eligibility` & Active Status / Risk Gate (require live official Restricted Countries Help Center + official X announcements; never rely on old screenshots; neutral factual exclusion/status-check reminder for `Goat Funded`, `Blue Guardian`, `UProfit`, `TopOne`, `Funded Futures Family`, `Alpha`, `Elite Trader Funding`, `TickTick`, `CK Prop/Capital`, `Leeloo`, `PropShopTrader`, `FXIFY`, `HolaPrime`, `OneUp`)
+- `resources/pfd-map.yaml`: populate verified live URLs (`calculators`, `journal`, `payout_tracker`, `firm_status`, `rule_changes`, `promos_api` noting `/wp-json/propfirms/v1/offers` is retired); keep unverified keys `null`
+- `README.md`: bump version → **0.2.0**; update install paths for **AGY (Antigravity), T3 Code, Hermes, Claude Code, Codex, OpenCode, Cursor** (`~/.agents/skills/`, `~/.hermes/profiles/<profile>/skills/`)
+- `references/output-schemas.md`, `references/coverage-matrix.md`, `firms/_template.yaml`: align `perps`, round-trip fee check, live geo/X diligence, and version **0.2.0**
+
 ## 0.1.8 — Language policy: SKILL=EN; FAQ/README ZH=書面語
 
 - FAQ（`faq/*.md`）：粵語口語改香港繁體**書面語**；意思不變；仍只教查法、不鎖定數字

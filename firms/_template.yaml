@@ -2,7 +2,7 @@
 id: example_firm
 display_name: Example Firm
 product_lines:
-  - futures   # or: cfd, forex — do not invent hybrid labels
+  - futures   # or: cfd, forex, perps — do not invent hybrid labels
 urls:
   homepage: https://example.com/
   help: https://example.com/help

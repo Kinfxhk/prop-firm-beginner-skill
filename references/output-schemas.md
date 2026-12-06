@@ -1,4 +1,4 @@
-# Output schemas (V0.1.4)
+# Output schemas (V0.2.0)
 
 ## Rule Card row
 
@@ -22,13 +22,13 @@ Must attempt (verified, pending, or failure-template):
 | daily_loss | existing |
 | consistency / min trading days | existing |
 | payout / profit split | existing |
-| `geo_eligibility` | official restricted countries / eligibility **vs known `user_geo`**. **Requires `user_geo`**; without it → stop and ask (do not fill as verified for a guessed geo) |
+| `geo_eligibility` | live official Restricted Countries Help Center + official X announcements **vs known `user_geo`** (never rely on old screenshots due to sudden geo/KYC changes). **Requires `user_geo`**; without it → stop and ask (do not fill as verified for a guessed geo) |
 | `payout_methods_for_geo` | payout methods for that `user_geo` (bank / Wise / PayPal / crypto / …). **Requires `user_geo`**; diligence + failure template; without it → stop and ask |
 | `vpn_vps_multi_location_login` | VPN / VPS / multi-location or multi-device login limits |
 | `hedging` | hedging, opposite positions, multi-account hedge |
 | `penalties` | official consequences only (account disable, profit confiscation, void account, etc.) |
 | `trading_sessions` | session hours, overnight, weekend, news trading windows |
-| `commissions_spreads_fees` | commission, spread, platform / data fees |
+| `commissions_spreads_fees` | commission, spread, platform / data fees + round-trip trading fee check against small-account drawdown limits |
 | `live_funded_transition` | Live Funded / sim-to-live transition policy (payout thresholds, Live eligibility — official wording only; diligence + failure template; never lock numbers) |
 
 ## Failure template (replaces bare「未能核實」)
@@ -43,7 +43,7 @@ Must attempt (verified, pending, or failure-template):
 - conclusion: 以上來源未見公開資料
 ```
 
-`official_x` only for promo deadlines. Never invent fees, DD, or day counts.
+`official_x` for promo deadlines, sudden geo/KYC changes, and operational status notices only. Never invent fees, DD, or day counts.
 
 ## Shortlist firm line
 

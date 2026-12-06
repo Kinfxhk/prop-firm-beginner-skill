@@ -1,6 +1,6 @@
-# Coverage matrix (V0.1.4)
+# Coverage matrix (V0.2.0)
 
-| Area | V0.1.4 | Notes |
+| Area | V0.2.0 | Notes |
 |------|--------|-------|
 | Firm stubs (URL + product_line) | 10 | See `firms/` |
 | FAQ topics | 23 | Short HOW-TO-VERIFY answers; PFD for depth |
