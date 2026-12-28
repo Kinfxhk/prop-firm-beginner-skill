@@ -207,6 +207,7 @@ module SkillValidator
       @repo.files.each do |path|
         base = File.basename(path)
         if FORBIDDEN_TRACKED_FILES.include?(path) ||
+           FORBIDDEN_TRACKED_FILES.include?(base) ||
            base.end_with?(".secret") ||
            (base.start_with?(".env.") && base != ".env.example")
           error("#{path}: personal/secret config file must never be tracked in repository")
@@ -291,9 +292,9 @@ module SkillValidator
     end
 
     def extract_frontmatter(content)
-      return nil unless content.start_with?("---\n")
+      return nil unless content.match?(/\A---\r?\n/)
 
-      match = content.match(/\A---\n(.*?)\n---(?:\n|\z)/m)
+      match = content.match(/\A---\r?\n(.*?)\r?\n---(?:\r?\n|\z)/m)
       return nil unless match
 
       [match[1], match.post_match]
@@ -350,8 +351,9 @@ module SkillValidator
         return Set.new
       end
 
+      return Set.new unless @yaml_cache.key?(index_path)
+
       data = @yaml_cache[index_path]
-      return Set.new unless data
 
       unless data.is_a?(Hash)
         error("#{index_path}: root must be a YAML mapping")
@@ -518,8 +520,9 @@ module SkillValidator
         return
       end
 
+      return unless @yaml_cache.key?(map_path)
+
       data = @yaml_cache[map_path]
-      return unless data
 
       unless data.is_a?(Hash) && !data.empty?
         error("#{map_path}: root must be a non-empty YAML mapping")
@@ -599,8 +602,9 @@ module SkillValidator
 
       firm_paths.each do |rel_path|
         is_template = (rel_path == TEMPLATE_FIRM_PATH)
+        next unless @yaml_cache.key?(rel_path)
+
         data = @yaml_cache[rel_path]
-        next unless data
 
         unless data.is_a?(Hash)
           error("#{rel_path}: root must be a YAML mapping")
@@ -690,8 +694,9 @@ module SkillValidator
         return
       end
 
+      return unless @yaml_cache.key?(AFFILIATES_EXAMPLE_PATH)
+
       data = @yaml_cache[AFFILIATES_EXAMPLE_PATH]
-      return unless data
 
       unless data.is_a?(Hash)
         error("#{AFFILIATES_EXAMPLE_PATH}: root must be a YAML mapping")
@@ -993,6 +998,21 @@ module SkillValidator
       # Negative 18: personal affiliates.yaml accidentally tracked
       run_case.call("tracked_personal_affiliates_yaml", expect_ok: false, expected_pattern: /never be tracked/) do |f|
         f["affiliates.yaml"] = "firms: {}\n"
+      end
+
+      # Negative 19: nested secret/personal file accidentally tracked
+      run_case.call("tracked_nested_secret_file", expect_ok: false, expected_pattern: /never be tracked/) do |f|
+        f["firms/.env"] = "SECRET=1\n"
+      end
+
+      # Negative 20: explicit null YAML document must fail schema validation (not silently skip)
+      run_case.call("null_yaml_document_fails_schema", expect_ok: false, expected_pattern: /non-empty YAML mapping/) do |f|
+        f["resources/pfd-map.yaml"] = "---\nnull\n"
+      end
+
+      # Positive 3: CRLF line endings in SKILL.md frontmatter validate cleanly (Windows core.autocrlf=true)
+      run_case.call("crlf_skill_frontmatter_valid", expect_ok: true) do |f|
+        f["SKILL.md"] = f["SKILL.md"].gsub("\n", "\r\n")
       end
 
       puts "Self-test summary: #{passed} passed, #{failures.size} failed"
