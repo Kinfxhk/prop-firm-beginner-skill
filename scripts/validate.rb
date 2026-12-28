@@ -1012,7 +1012,7 @@ module SkillValidator
 
       # Positive 3: CRLF line endings in SKILL.md frontmatter validate cleanly (Windows core.autocrlf=true)
       run_case.call("crlf_skill_frontmatter_valid", expect_ok: true) do |f|
-        f["SKILL.md"] = f["SKILL.md"].gsub("\n", "\r\n")
+        f["SKILL.md"] = f["SKILL.md"].gsub(/\r?\n/, "\r\n")
       end
 
       puts "Self-test summary: #{passed} passed, #{failures.size} failed"
