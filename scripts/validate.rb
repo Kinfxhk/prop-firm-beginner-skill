@@ -244,7 +244,7 @@ module SkillValidator
     rescue Psych::SyntaxError => e
       error("#{label}: YAML syntax error: #{e.message}")
       [false, nil]
-    rescue Psych::DisallowedClass, Psych::AliasesNotEnabled, Psych::BadAlias => e
+    rescue Psych::DisallowedClass, Psych::BadAlias => e
       error("#{label}: unsafe YAML construct: #{e.message}")
       [false, nil]
     end
@@ -471,7 +471,7 @@ module SkillValidator
       return unless content
 
       body = content
-      if content.start_with?("---\n")
+      if content.match?(/\A---\r?\n/)
         fm_pair = extract_frontmatter(content)
         if fm_pair.nil?
           error("#{rel_path}: malformed YAML frontmatter")
@@ -484,7 +484,7 @@ module SkillValidator
             error("#{rel_path} (frontmatter): expected a YAML mapping")
           else
             check_keys(fm, required: [], allowed: ALLOWED_FAQ_FRONTMATTER_KEYS, context: "#{rel_path} (frontmatter)")
-            %w[id slug pfd_key].each do |k|
+            ALLOWED_FAQ_FRONTMATTER_KEYS.each do |k|
               if fm.key?(k) && fm[k] != topic[k]
                 error("#{rel_path} (frontmatter): #{k}=#{fm[k].inspect} does not match faq/index.yaml #{topic[k].inspect}")
               end
@@ -895,7 +895,7 @@ module SkillValidator
       # Positive: non-null https URL in an FAQ slot is allowed
       run_case.call("pfd_map_populated_faq_url_allowed", expect_ok: true) do |f|
         f["resources/pfd-map.yaml"] = f["resources/pfd-map.yaml"].sub(
-          "what_is_prop_firm:\n  url: null",
+          /what_is_prop_firm:\r?\n  url: null/,
           "what_is_prop_firm:\n  url: https://propfirmsdrama.com/what-is-prop-firm/"
         )
       end
@@ -904,7 +904,7 @@ module SkillValidator
       run_case.call("missing_faq_number", expect_ok: false, expected_pattern: /expected sequential FAQ id "12", got "13"/) do |f|
         f.delete("faq/12-news-overnight-weekend.md")
         f["faq/index.yaml"] = f["faq/index.yaml"].sub(
-          /  - id: "12"\n(?:    .+\n)+/,
+          /  - id: "12"\r?\n(?:    .+\n)+/,
           ""
         )
       end
@@ -921,7 +921,7 @@ module SkillValidator
 
       # Negative 4: duplicate YAML key in SKILL.md frontmatter (Psych AST)
       run_case.call("duplicate_yaml_key_frontmatter", expect_ok: false, expected_pattern: /duplicate YAML key/) do |f|
-        f["SKILL.md"] = f["SKILL.md"].sub("version: 0.2.0\n---", "version: 0.2.0\nversion: 0.2.1\n---")
+        f["SKILL.md"] = f["SKILL.md"].sub(/^version: .+$/) { |line| "#{line}\n#{line}" }
       end
 
       # Negative 5: duplicate FAQ ID
@@ -956,7 +956,7 @@ module SkillValidator
 
       # Negative 11: unknown key in SKILL.md frontmatter
       run_case.call("unknown_key_frontmatter", expect_ok: false, expected_pattern: /unknown key "extra_key"/) do |f|
-        f["SKILL.md"] = f["SKILL.md"].sub("version: 0.2.0\n---", "version: 0.2.0\nextra_key: nope\n---")
+        f["SKILL.md"] = f["SKILL.md"].sub(/^version: .+$/) { |line| "#{line}\nextra_key: nope" }
       end
 
       # Negative 12: unknown key in resources/pfd-map.yaml
@@ -1013,6 +1013,20 @@ module SkillValidator
       # Positive 3: CRLF line endings in SKILL.md frontmatter validate cleanly (Windows core.autocrlf=true)
       run_case.call("crlf_skill_frontmatter_valid", expect_ok: true) do |f|
         f["SKILL.md"] = f["SKILL.md"].gsub(/\r?\n/, "\r\n")
+      end
+
+      run_case.call("yaml_alias_rejected", expect_ok: false, expected_pattern: /YAML aliases are disallowed/) do |f|
+        f["alias.yaml"] = "first: &value 1\nsecond: *value\n"
+      end
+
+      run_case.call("crlf_faq_frontmatter_mismatch", expect_ok: false, expected_pattern: /id=.*does not match faq\/index.yaml/) do |f|
+        path = "faq/01-what-is-prop-firm.md"
+        f[path] = "---\r\nid: \"02\"\r\n---\r\n" + f[path]
+      end
+
+      run_case.call("faq_title_mismatch", expect_ok: false, expected_pattern: /title_zh=.*does not match faq\/index.yaml/) do |f|
+        path = "faq/01-what-is-prop-firm.md"
+        f[path] = "---\ntitle_zh: wrong title\n---\n" + f[path]
       end
 
       puts "Self-test summary: #{passed} passed, #{failures.size} failed"
